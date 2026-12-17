@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load nyanga %}
+{% block title %}Espace pro · Venlao{% endblock %}
+{% block content %}
+<section class="band phead">
+  <div class="row between">
+    <div class="who">
+      {% if pro.avatar %}<img class="av huge" src="{{ pro.avatar.url }}" alt="">{% else %}<span class="av huge" style="background:{{ pro.color }}">{{ pro.initials }}</span>{% endif %}
+      <div><h1>{{ pro.business_name }}</h1><span class="note">{{ pro.get_profession_display }} · {{ pro.district }}, {{ pro.city.name }}</span></div>
+    </div>
+    <div class="row">
+      <a class="btn" href="{% url 'creation_create' %}">Publier une création</a>
+      <a class="btn alt" href="{% url 'profile_edit' %}">Modifier mon profil</a>
+      <a class="btn alt" href="{{ pro.get_absolute_url }}">Voir mon profil public</a>
+    </div>
+  </div>
+  <div class="stats">
+    <div><b>{{ stats.published }}</b><span>créations visibles</span></div>
+    <div><b>{{ stats.contacts_30 }}</b><span>contacts WhatsApp sur 30 jours</span></div>
+    <div><b>{{ stats.favs }}</b><span>enregistrements par des clientes</span></div>
+  </div>
+</section>
+<section class="band">
+  <h2>Mes créations</h2>
+  {% if creations %}
+  <div class="mine">
+    {% for c in creations %}
+    <article>
+      <a class="art" href="{% url 'creation_edit' c.pk %}" style="aspect-ratio:1"><img src="{{ c.image.url }}" alt="{{ c.title }}" loading="lazy">{% if not c.is_published %}<span class="badge">Masquée</span>{% endif %}</a>
+      <b>{{ c.title }}</b>
+      <span class="note">{{ c.price_from|fcfa }} · {{ c.n_contacts }} contact{{ c.n_contacts|pluralize }} · {{ c.n_favs }} enregistrement{{ c.n_favs|pluralize }}</span>
+      <span class="row small"><a href="{% url 'creation_edit' c.pk %}">Modifier</a><a href="{% url 'creation_delete' c.pk %}">Supprimer</a></span>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p class="empty">Aucune création pour l’instant.<br><br><a class="btn" href="{% url 'creation_create' %}">Publier ma première création</a></p>{% endif %}
+</section>
+{% endblock %}

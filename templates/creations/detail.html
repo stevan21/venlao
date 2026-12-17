@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load nyanga %}
+{% block title %}{{ c.title }} · {{ pro.business_name }} · Venlao{% endblock %}
+{% block description %}{{ c.description|truncatechars:150 }}{% endblock %}
+{% block content %}
+<section class="band">
+  <div class="det">
+    <div class="art big" style="aspect-ratio:{{ c.image_width }}/{{ c.image_height }}"><img src="{{ c.image.url }}" alt="{{ c.title }}" width="{{ c.image_width }}" height="{{ c.image_height }}"></div>
+    <div class="info">
+      <a class="tag" href="{% url 'feed' %}?cat={{ c.category }}">{{ c.category_label }}</a>
+      <h1>{{ c.title }}</h1>
+      {% if c.description %}<div class="desc">{{ c.description|linebreaks }}</div>{% endif %}
+      <div class="facts">
+        <div class="fact"><span>À partir de</span><b>{{ c.price_from|fcfa }}</b></div>
+        <div class="fact"><span>Délai</span><b>{{ c.delay }}</b></div>
+      </div>
+      {% include "creations/_procard.html" %}
+      <div class="row cta">
+        <a class="btn wa" href="{% url 'contact_creation' c.pk %}" target="_blank" rel="noopener">Écrire sur WhatsApp</a>
+        <a class="btn alt" href="tel:+{{ pro.whatsapp }}">Appeler</a>
+      </div>
+      <p class="tel">{{ pro.whatsapp_display }}</p>
+      <div class="row">
+        <a class="btn alt" href="{{ pro.get_absolute_url }}">Toutes ses créations</a>
+        {% include "creations/_save.html" with static_save=True %}
+      </div>
+    </div>
+  </div>
+  {% if more %}
+    <h2>Plus d’idées : {{ c.category_label|lower }}</h2>
+    <div class="grid">{% for c in more %}{% include "creations/_card.html" %}{% endfor %}</div>
+  {% endif %}
+</section>
+{% endblock %}

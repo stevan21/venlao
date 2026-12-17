@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nyanga</title>
+<meta name="claude:search" content="Prototype d'application d'inspiration beauté et mode féminine, à la manière de Pinterest. On parcourt un mur de créations (couture, ongles, extensions de cils, microblading et shading, cosmétiques), on filtre par ville et par métier, on enregistre ses favoris et on contacte directement la professionnelle. Les professionnelles s'inscrivent et publient leurs réalisations avec prix, délai et coordonnées.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170c0a);--ink:light-dark(#2b1511,#f6e9e3);--mute:light-dark(#7a5d55,#c4a89f);--soft:light-dark(#f8efeb,#25150f);--line:light-dark(#ecdcd6,#3d251e);--card:light-dark(#fff,#21120e);--hib:#c8175d;--hibt:light-dark(#b0124f,#ff6fa3);--gold:#f2b84b;--cocoa:#2b1511}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--cocoa);color:#fff;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:12px max(16px,3vw)}
+.logo{font:34px/1 'DM Serif Display',Georgia,serif;color:#fff;text-decoration:none;margin-right:6px}
+.logo span{color:var(--gold)}
+#q{flex:1 1 240px;height:46px;border-radius:23px;border:0;padding:0 18px;font-size:16px;background:#fff;color:#2b1511}
+#city{height:46px;border-radius:23px;border:1.5px solid #6b4a40;background:var(--cocoa);color:#fff;padding:0 14px;font-size:16px}
+.btn{height:46px;padding:0 20px;border-radius:23px;border:0;background:var(--hib);color:#fff;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn.alt{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.gold{background:var(--gold);color:#2b1511}
+.band{padding-left:max(3vw,16px);padding-right:max(3vw,16px)}
+.top{padding-top:22px;padding-bottom:6px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font:clamp(30px,4.2vw,46px)/1.05 'DM Serif Display',Georgia,serif;margin:0;max-width:20ch}
+.tabs{display:flex;gap:6px;background:var(--soft);border-radius:24px;padding:4px}
+.tab{height:44px;border:0;background:none;border-radius:22px;padding:0 18px;font-weight:600;cursor:pointer;color:var(--mute)}
+.tab[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 16px;scrollbar-width:none}
+.chip{flex:none;height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);font-weight:500;cursor:pointer}
+.chip small{color:var(--mute);margin-left:6px;font-size:13px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true] small{color:inherit;opacity:.7}
+.grid{columns:5 220px;column-gap:16px}
+.pin{break-inside:avoid;margin:0 0 22px;cursor:pointer;position:relative;border-radius:18px}
+.art{border-radius:18px;overflow:hidden;position:relative;background:var(--soft)}
+.art svg,.art img{display:block;width:100%;height:auto}
+.pin:hover .art{filter:brightness(.94)}
+.save{position:absolute;top:10px;right:10px;height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--hib);color:#fff;font-weight:600;cursor:pointer;opacity:0;transition:opacity .15s}
+.pin:hover .save,.pin:focus-within .save,.save.on{opacity:1}
+.save.on{background:var(--cocoa)}
+@media(hover:none){.save{opacity:1}}
+.badge{position:absolute;left:10px;bottom:10px;background:#fffffff0;color:#2b1511;border-radius:12px;padding:3px 10px;font-size:13px;font-weight:500}
+.meta{padding:8px 4px 0}
+.meta b{font-weight:600;display:block;line-height:1.3}
+.who{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:14px;margin-top:6px}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;flex:none}
+h2{font:28px/1.1 'DM Serif Display',Georgia,serif;margin:26px 0 14px}
+.empty{padding:60px 0;text-align:center;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+.pros{background:var(--hib);color:#fff;padding-top:clamp(32px,5vw,64px);padding-bottom:clamp(32px,5vw,64px);margin-top:20px}
+.pros h2{margin-top:0;font-size:clamp(30px,4vw,44px);max-width:22ch}
+.jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin:22px 0 26px}
+.job{background:#ffffff1f;border-radius:18px;padding:16px}
+.job b{display:block;font-size:17px}
+.job span{font-size:14px;opacity:.85}
+.steps{display:flex;flex-wrap:wrap;gap:10px 28px;margin-bottom:24px;font-size:15px}
+.steps b{color:var(--gold)}
+footer{background:var(--cocoa);color:#e9d6cf;padding-top:22px;padding-bottom:22px;font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+dialog{border:0;padding:0;border-radius:24px;width:min(1000px,calc(100vw - 20px));max-height:calc(100% - 20px);background:var(--card);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#14080699}
+.x{position:sticky;top:10px;float:right;margin:10px 10px 0 0;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);box-shadow:0 1px 6px #0003;font-size:22px;cursor:pointer}
+.det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);clear:both}
+.det .art{border-radius:24px 0 0 24px;margin-top:-54px}
+.info{padding:28px clamp(18px,3vw,36px) 30px}
+@media(max-width:720px){.det{grid-template-columns:minmax(0,1fr)}.det .art{border-radius:24px 24px 0 0}}
+.tag{display:inline-block;background:var(--soft);color:var(--hibt);border-radius:12px;padding:3px 12px;font-size:14px;font-weight:600}
+.info h3{font:clamp(28px,3.4vw,38px)/1.08 'DM Serif Display',Georgia,serif;margin:12px 0 10px}
+.facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:18px 0}
+.fact{background:var(--soft);border-radius:16px;padding:12px 14px}
+.fact span{display:block;font-size:13px;color:var(--mute)}
+.fact b{font-size:18px}
+.procard{border:1.5px solid var(--line);border-radius:18px;padding:16px;margin:18px 0}
+.procard .who{color:var(--ink);font-size:16px;margin:0}
+.procard .av{width:46px;height:46px;font-size:17px}
+.procard p{margin:10px 0 0;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tel{font-size:15px;color:var(--mute)}
+.wa{background:#1f9d55}
+.more{padding:0 clamp(18px,3vw,36px) 20px}
+.phead{padding:28px clamp(18px,3vw,36px) 6px;clear:both}
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:500;font-size:15px}
+input[type=text],input[type=tel],input[type=number],select.f,textarea{min-height:46px;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--bg);font-size:16px}
+textarea{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.jobpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;border:0;padding:0;margin:0}
+.jobpick legend{font-weight:500;font-size:15px;margin-bottom:6px}
+.jobpick label{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;font-weight:500}
+.jobpick label:has(input:checked){border-color:var(--hib);background:var(--soft)}
+.jobpick input{accent-color:var(--hib);width:20px;height:20px}
+.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.mini div{position:relative}
+.mini .art{border-radius:12px}
+.mini button{position:absolute;top:6px;right:6px;height:32px;border-radius:16px;border:0;background:#fffffff0;color:#2b1511;padding:0 10px;font-size:13px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--cocoa);color:#fff;border-radius:22px;padding:10px 20px;z-index:9;display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#" id="home">Nyanga<span>.</span></a>
+  <input id="q" type="search" placeholder="Rechercher : kaba, volume russe, karité…" aria-label="Rechercher">
+  <select id="city" aria-label="Ville">
+    <option value="all">Toutes les villes</option>
+    <option selected>Yaoundé</option><option>Douala</option><option>Abidjan</option><option>Dakar</option><option>Libreville</option>
+  </select>
+  <button class="btn gold" id="proBtn" type="button">Espace pro</button>
+</header>
+
+<main>
+  <section class="band top">
+    <h1>Inspirez-vous, puis contactez directement la pro</h1>
+    <div class="tabs" role="group" aria-label="Affichage">
+      <button class="tab" id="tExplore" aria-pressed="true" type="button">Explorer</button>
+      <button class="tab" id="tSaved" aria-pressed="false" type="button">Mes inspirations <span id="nSaved"></span></button>
+    </div>
+  </section>
+  <section class="band">
+    <div class="chips" id="chips" role="group" aria-label="Métiers"></div>
+    <div id="feed"></div>
+    <p class="note">Professionnelles, créations, prix et numéros présentés ici sont des exemples.</p>
+  </section>
+
+  <section class="band pros">
+    <h2>Vous êtes professionnelle de la beauté ou de la mode ?</h2>
+    <p style="max-width:60ch;margin:0">Publiez vos modèles et réalisations, indiquez vos tarifs et délais : les clientes vous écrivent directement, sans intermédiaire.</p>
+    <div class="jobs" id="jobs"></div>
+    <div class="steps"><span><b>1.</b> Créez votre profil pro</span><span><b>2.</b> Publiez vos réalisations</span><span><b>3.</b> Recevez les demandes sur WhatsApp</span></div>
+    <button class="btn gold" id="proBtn2" type="button">Créer mon espace pro</button>
+  </section>
+</main>
+<footer class="band"><span>Nyanga · Yaoundé, ouvert à toute l'Afrique francophone</span><span>Prototype : vos publications restent sur cet appareil.</span></footer>
+
+<dialog id="dlg" aria-label="Détail"><button class="x" id="close" type="button" aria-label="Fermer">×</button><div id="dbody"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const CATS=[
+ {id:'couture',n:'Couture',pro:'Couturière',d:'Robes, kaba, tenues de cérémonie'},
+ {id:'ongles',n:'Ongles',pro:'Prothésiste ongulaire',d:'Gel, capsules, semi-permanent, nail art'},
+ {id:'cils',n:'Cils',pro:'Experte en extensions de cils',d:'Cil à cil, volume russe, rehaussement'},
+ {id:'sourcils',n:'Microblading & shading',pro:'Spécialiste microblading & shading',d:'Sourcils poil à poil, poudrés, combo'},
+ {id:'cosmetique',n:'Cosmétiques',pro:'Fabricante de cosmétiques',d:'Beurres, huiles, soins peau et cheveux'}];
+const CC={couture:'#1d3a8a',ongles:'#c8175d',cils:'#2b1511',sourcils:'#8a4b2a',cosmetique:'#0f6b5c'};
+const PROS=[
+ {id:'p1',name:'Atelier Mbarga',cat:'couture',city:'Yaoundé',q:'Bastos',tel:'237655500101',exp:'9 ans',refs:'Robes de soirée, tenues de dot, kaba brodés, uniformes de cortège.'},
+ {id:'p2',name:'Clarisse Nails Studio',cat:'ongles',city:'Yaoundé',q:'Mvog-Mbi',tel:'237655500102',exp:'5 ans',refs:'Gel, capsules, semi-permanent. Déplacement à domicile possible.'},
+ {id:'p3',name:'Lash by Ornella',cat:'cils',city:'Yaoundé',q:'Biyem-Assi',tel:'237655500103',exp:'4 ans',refs:'Cil à cil, volume russe, rehaussement. Remplissage toutes les 3 semaines.'},
+ {id:'p4',name:'Brows Essos',cat:'sourcils',city:'Yaoundé',q:'Essos',tel:'237655500104',exp:'6 ans',refs:'Microblading, shading, combo. Retouche incluse à 6 semaines.'},
+ {id:'p5',name:"Karité d'Or",cat:'cosmetique',city:'Yaoundé',q:'Mokolo',tel:'237655500105',exp:'7 ans',refs:'Beurres et huiles artisanaux. Livraison en ville, expédition vers les autres villes.'},
+ {id:'p6',name:'Maison Ngo Bilong',cat:'couture',city:'Yaoundé',q:'Omnisport',tel:'237655500106',exp:'12 ans',refs:'Kaba, robes en pagne, tenues assorties pour mariages et dots.'},
+ {id:'p7',name:"Ongles d'Ébène",cat:'ongles',city:'Douala',q:'Bonapriso',tel:'237655500107',exp:'3 ans',refs:'French, babyboomer, nail art sur demande.'},
+ {id:'p8',name:'Studio Awa Beauté',cat:'cils',city:'Abidjan',q:'Cocody',tel:'2250755500108',exp:'5 ans',refs:'Effet wispy, volume mixte, cils pour mariées.'},
+ {id:'p9',name:'Teranga Brows',cat:'sourcils',city:'Dakar',q:'Almadies',tel:'221775550109',exp:'8 ans',refs:'Shading poudré, correction de sourcils anciens.'},
+ {id:'p10',name:'Belle Peau Naturelle',cat:'cosmetique',city:'Libreville',q:'Louis',tel:'24106555010',exp:'4 ans',refs:'Sérums et huiles aux plantes locales.'},
+ {id:'p11',name:'Couture Akwa',cat:'couture',city:'Douala',q:'Akwa',tel:'237655500111',exp:'10 ans',refs:'Robes de soirée longues, retouches express.'}];
+const PINS=[
+ {id:'a1',pro:'p1',t:'Robe sirène en wax bleu nuit',d:'Coupe ajustée, bas évasé, doublure satin. Sur mesure après prise de mesures à l’atelier.',price:45000,delay:'10 jours',h:460,v:0},
+ {id:'b1',pro:'p2',t:'Gel amande nude, pointes dorées',d:'Pose gel sur ongles naturels, forme amande, finition brillante.',price:12000,delay:'Rendez-vous sous 2 jours',h:380,v:2},
+ {id:'c1',pro:'p3',t:'Pose volume russe',d:'Bouquets de 4 à 6 cils pour un regard dense. Durée de pose : 2 h 30.',price:25000,delay:'Rendez-vous sous 3 jours',h:360,v:0},
+ {id:'e1',pro:'p5',t:'Beurre de karité fouetté vanille',d:'Pot de 250 g, karité brut fouetté avec huile de coco et vanille.',price:3500,delay:'Livraison 24 h à Yaoundé',h:400,v:0,lab:'KARITÉ'},
+ {id:'a2',pro:'p6',t:'Kaba brodé pour la dot',d:'Kaba ample en pagne, broderie au col et aux manches. Tailles du S au 3XL.',price:30000,delay:'7 jours',h:430,v:1},
+ {id:'d1',pro:'p4',t:'Microblading poil à poil',d:'Dessin préalable au fil, pigments adaptés aux peaux foncées. Retouche incluse.',price:50000,delay:'Rendez-vous sous 1 semaine',h:340,v:0},
+ {id:'b2',pro:'p2',t:'Capsules longues fuchsia',d:'Capsules forme ballerine, vernis gel fuchsia, une touche dorée sur l’annulaire.',price:15000,delay:'Rendez-vous sous 2 jours',h:420,v:0},
+ {id:'a3',pro:'p1',t:'Robe trapèze pagne, ceinture fuchsia',d:'Robe courte en pagne, ceinture contrastée. Idéale pour les sorties.',price:25000,delay:'5 jours',h:440,v:2},
+ {id:'c2',pro:'p3',t:'Cil à cil effet naturel',d:'Une extension par cil naturel, longueur sur mesure.',price:15000,delay:'Rendez-vous sous 3 jours',h:330,v:1},
+ {id:'e2',pro:'p5',t:'Huile de coco vierge',d:'Pressée à froid, flacon pompe de 200 ml. Cheveux, peau, massage.',price:2500,delay:'Livraison 24 h à Yaoundé',h:420,v:1,lab:'COCO'},
+ {id:'d2',pro:'p4',t:'Shading poudré ombré',d:'Effet maquillé léger, plus intense en queue de sourcil.',price:45000,delay:'Rendez-vous sous 1 semaine',h:370,v:1},
+ {id:'a4',pro:'p6',t:'Tenues de cortège assorties',d:'Lot de 6 robes dans le même pagne, coupes au choix de chaque demoiselle.',price:120000,delay:'14 jours',h:450,v:3},
+ {id:'b4',pro:'p2',t:'Semi-permanent motifs pagne',d:'Nail art inspiré des motifs wax, tenue 3 semaines.',price:8000,delay:'Rendez-vous sous 2 jours',h:360,v:3},
+ {id:'e4',pro:'p5',t:'Coffret soins cheveux crépus',d:'Beurre, huile de moringa et masque. Idéal en cadeau.',price:15000,delay:'Livraison 24 h à Yaoundé',h:380,v:2,lab:'MORINGA'},
+ {id:'a5',pro:'p11',t:'Robe de soirée longue fendue',d:'Crêpe fluide, fente côté gauche, dos nu.',price:60000,delay:'12 jours',h:460,v:1},
+ {id:'b3',pro:'p7',t:'French rouge baiser',d:'French manucure revisitée, bord rouge, forme carrée.',price:10000,delay:'Rendez-vous sous 1 jour',h:390,v:1},
+ {id:'c3',pro:'p8',t:'Effet mascara wispy',d:'Pointes plus longues réparties pour un effet duveteux.',price:20000,delay:'Rendez-vous sous 4 jours',h:350,v:2},
+ {id:'d3',pro:'p9',t:'Combo microblading + shading',d:'Poils dessinés à l’avant, ombré à l’arrière.',price:60000,delay:'Rendez-vous sous 2 semaines',h:360,v:2},
+ {id:'e3',pro:'p10',t:'Sérum éclat à l’hibiscus',d:'Flacon de 30 ml, hibiscus et huile de baobab.',price:7000,delay:'Expédition sous 3 jours',h:410,v:3,lab:'HIBISCUS'}];
+
+const LS=k=>{try{return JSON.parse(localStorage.getItem('nyanga.'+k))}catch(e){return null}};
+const SS=(k,v)=>{try{localStorage.setItem('nyanga.'+k,JSON.stringify(v));return true}catch(e){return false}};
+let saved=LS('saved')||[], me=LS('me'), mine=LS('mine')||[];
+const st={cat:'all',city:'Yaoundé',q:'',view:'explore'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const all=()=>[...mine,...PINS];
+const proOf=p=>p.pro==='me'?me:PROS.find(x=>x.id===p.pro);
+const catOf=id=>CATS.find(c=>c.id===id);
+const fcfa=n=>Number(n).toLocaleString('fr-FR')+' FCFA';
+const fmtTel=t=>{const cc=t.slice(0,3),r=t.slice(3),h=r.length%2?r[0]+' ':'';return '+'+cc+' '+h+(r.slice(r.length%2).match(/../g)||[]).join(' ')};
+const ini=n=>String(n).split(/\s+/).filter(w=>/^[A-ZÀ-Ý]/.test(w)).slice(0,2).map(w=>w[0]).join('')||String(n)[0];
+const av=(pr,z)=>`<span class="av" style="background:${CC[pr.cat]}${z?`;width:${z}px;height:${z}px;font-size:${z/3}px`:''}">${esc(ini(pr.name))}</span>`;
+
+/* ---------- illustrations ---------- */
+const SK=['#8a5a3c','#6e432b','#a8714d','#5a3522'];
+const PAL={
+ couture:[['#f6d6c8','#1d3a8a','#f2b84b','#c8175d'],['#d9efe6','#c8175d','#2b1511','#f2b84b'],['#fbe7a1','#0f6b5c','#e4572e','#fff4dc'],['#f3d9e4','#e4572e','#1d3a8a','#f2b84b']],
+ ongles:[['#fbd3e0','#c8175d','#f2b84b','#fff'],['#f6e6d8','#b3131b','#fff','#2b1511'],['#efe2d4','#d9a98c','#f2b84b','#fff'],['#d9efe6','#1d3a8a','#f2b84b','#c8175d']],
+ cils:[['#a8714d','#c8175d'],['#8a5a3c','#d9a98c'],['#6e432b','#f2b84b'],['#9a6343','#1d3a8a']],
+ sourcils:[['#a8714d','#2b1511','#f2b84b'],['#8a5a3c','#3d2216','#c8175d'],['#6e432b','#1c0f0a','#f2b84b'],['#9a6343','#2b1511','#fff']],
+ cosmetique:[['#f6e6c8','#f2b84b','#2b1511','#c8175d'],['#d9efe6','#fff','#0f6b5c','#f2b84b'],['#f3d9e4','#0f6b5c','#f2b84b','#2b1511'],['#fbd3e0','#c8175d','#2b1511','#f2b84b']]};
+const q=(a,b,c,t)=>(1-t)*(1-t)*a+2*(1-t)*t*b+t*t*c;
+function art(p,cat){
+  const H=p.h||400,v=p.v||0,id=p.id,c=PAL[cat][v%4],f=n=>n.toFixed(1);
+  let s=`<svg viewBox="0 0 300 ${H}" role="img" aria-label="${esc(p.t)}" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="${H}" fill="${c[0]}"/>`;
+  if(cat==='couture'){
+    const b=H-46;
+    s+=`<defs><pattern id="w${id}" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="${c[1]}"/><circle cx="20" cy="20" r="11" fill="none" stroke="${c[2]}" stroke-width="4"/><circle cx="20" cy="20" r="4" fill="${c[3]}"/>${[0,40].map(x=>[0,40].map(y=>`<circle cx="${x}" cy="${y}" r="7" fill="${c[3]}"/>`).join('')).join('')}</pattern><linearGradient id="g${id}" x1="0" x2="1"><stop offset=".5" stop-opacity="0"/><stop offset="1" stop-opacity=".28"/></linearGradient></defs>
+    <ellipse cx="150" cy="${b+18}" rx="120" ry="12" fill="#000" opacity=".1"/>
+    <path d="M150 58V44q0-16 13-16t11 13" fill="none" stroke="#5b3a2c" stroke-width="5" stroke-linecap="round"/>
+    <path d="M86 86L150 58L214 86" fill="none" stroke="#5b3a2c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const body=`M110 82Q150 104 190 82L200 128Q186 146 184 168L116 168Q114 146 100 128Z`;
+    const skirt=v%2?`M116 168L56 ${b}Q150 ${b+18} 244 ${b}L184 168Z`:`M116 168Q104 ${b-100} 128 ${b-70}Q86 ${b-14} 70 ${b}Q150 ${b+16} 230 ${b}Q214 ${b-14} 172 ${b-70}Q196 ${b-100} 184 168Z`;
+    s+=`<path d="${skirt}" fill="url(#w${id})"/><path d="${skirt}" fill="url(#g${id})"/><path d="${body}" fill="url(#w${id})"/><path d="${body}" fill="url(#g${id})"/><rect x="113" y="160" width="74" height="13" rx="4" fill="${c[3]}"/><path d="M114 84L122 70M186 84L178 70" stroke="${c[1]}" stroke-width="5"/>`;
+  }else if(cat==='ongles'){
+    const sk=SK[v%4],F=[[70,.34,-14],[110,.22,-5],[152,.24,4],[194,.36,13]];
+    s+=`<rect x="54" y="${H*.6}" width="190" height="${H}" rx="60" fill="${sk}"/>`;
+    s+=F.map(([x,t,r],i)=>{const y=H*t,nc=i===2?c[2]:c[1];return `<g transform="rotate(${r} ${x+18} ${H})"><rect x="${x}" y="${y}" width="36" height="${H}" rx="18" fill="${sk}"/><rect x="${x+26}" y="${y+10}" width="10" height="${H}" fill="#000" opacity=".1"/><path d="M${x+5} ${y+44}L${x+5} ${y+10}Q${x+18} ${y-46} ${x+31} ${y+10}L${x+31} ${y+44}Q${x+18} ${y+52} ${x+5} ${y+44}Z" fill="${nc}"/>${i===2?`<circle cx="${x+18}" cy="${y+14}" r="5" fill="${c[3]}"/>`:''}<path d="M${x+11} ${y+36}Q${x+10} ${y+4} ${x+16} ${y-14}" stroke="#fff" stroke-width="3" opacity=".45" fill="none" stroke-linecap="round"/></g>`}).join('');
+    const tx=36,ty=H*.58;
+    s+=`<g transform="rotate(-48 ${tx+80} ${H})"><rect x="${tx}" y="${ty}" width="40" height="${H}" rx="20" fill="${sk}"/><path d="M${tx+6} ${ty+46}L${tx+6} ${ty+12}Q${tx+20} ${ty-36} ${tx+34} ${ty+12}L${tx+34} ${ty+46}Q${tx+20} ${ty+54} ${tx+6} ${ty+46}Z" fill="${c[1]}"/></g>`;
+  }else if(cat==='cils'){
+    const y=H*.6,P=[50,150,250],U=[y,y-84,y];
+    s+=`<ellipse cx="150" cy="${y-40}" rx="120" ry="58" fill="${c[1]}" opacity=".35"/><path d="M40 ${y-128}Q150 ${y-178} 262 ${y-112}" stroke="#1c0f0a" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <defs><clipPath id="e${id}"><path d="M50 ${y}Q150 ${y-84} 250 ${y}Q150 ${y+58} 50 ${y}Z"/></clipPath></defs>
+    <path d="M50 ${y}Q150 ${y-84} 250 ${y}Q150 ${y+58} 50 ${y}Z" fill="#f7f1ec"/><g clip-path="url(#e${id})"><circle cx="150" cy="${y-4}" r="38" fill="#4a2a1a"/><circle cx="150" cy="${y-4}" r="16" fill="#0d0605"/><circle cx="163" cy="${y-17}" r="7" fill="#fff"/><path d="M50 ${y}Q150 ${y-84} 250 ${y}" stroke="#000" stroke-opacity=".15" stroke-width="16" fill="none"/></g>`;
+    let L='';const n=v===1?22:34;
+    for(let i=0;i<n;i++){const t=.06+.9*i/(n-1),x=q(P[0],P[1],P[2],t),yy=q(U[0],U[1],U[2],t),tx=2*(1-t)*(P[1]-P[0])+2*t*(P[2]-P[1]),ty=2*(1-t)*(U[1]-U[0])+2*t*(U[2]-U[1]),m=Math.hypot(tx,ty),nx=ty/m,ny=-tx/m,l=(v===2?(i%3?30:52):24+34*t)*(v===1?.8:1),ux=tx/m,uy=ty/m;
+      L+=`<path d="M${f(x)} ${f(yy)}Q${f(x+nx*l*.7)} ${f(yy+ny*l*.7)} ${f(x+nx*l+ux*l*.45)} ${f(yy+ny*l+uy*l*.45)}" stroke="#120a08" stroke-width="${v===0?2.6:2}" fill="none" stroke-linecap="round"/>`}
+    s+=L+`<path d="M50 ${y}Q150 ${y-84} 250 ${y}" stroke="#120a08" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  }else if(cat==='sourcils'){
+    const y=H*.42;
+    if(v!==0)s+=`<path d="M58 ${y+20}Q170 ${y-40} 258 ${y+10}Q190 ${y-8} 62 ${y+40}Z" fill="${c[1]}" opacity="${v===1?.55:.35}"/>`;
+    s+=`<path d="M150 ${y-70}V${y+60}M210 ${y-70}V${y+60}" stroke="${c[2]}" stroke-width="2" stroke-dasharray="5 6" opacity=".8"/>`;
+    if(v!==1){let L='';const n=44,lim=v===2?.55:1;for(let i=0;i<n;i++){const t=i/(n-1);if(t>lim)break;const x=q(62,170,256,t),yy=q(y+40,y-14,y+12,t),a=(-80+72*t)*Math.PI/180,l=34-14*t+(i%2)*5,dx=Math.cos(a)*l,dy=Math.sin(a)*l;L+=`<path d="M${f(x)} ${f(yy)}q${f(dx*.5+4)} ${f(dy*.5)} ${f(dx)} ${f(dy)}" stroke="${c[1]}" stroke-width="2" fill="none" stroke-linecap="round"/>`}s+=L}
+    const e=H*.74;
+    s+=`<path d="M70 ${e}Q150 ${e+36} 232 ${e}" stroke="#1c0f0a" stroke-width="6" fill="none" stroke-linecap="round"/>`+Array.from({length:12},(_,i)=>{const x=86+i*12.5,yy=e+16+Math.sin(i/11*Math.PI)*12;return `<path d="M${x} ${f(yy)}q2 14 ${6+i*.6} 20" stroke="#1c0f0a" stroke-width="2" fill="none"/>`}).join('');
+  }else{
+    const g=H-56,lab=esc(p.lab||'BIO');
+    s+=`<ellipse cx="150" cy="${g+8}" rx="140" ry="14" fill="#000" opacity=".1"/>
+    <rect x="166" y="${g-236}" width="20" height="40" fill="${c[2]}"/><rect x="186" y="${g-232}" width="34" height="10" rx="4" fill="${c[2]}"/><rect x="190" y="${g-200}" width="36" height="24" fill="${c[2]}"/>
+    <rect x="168" y="${g-180}" width="80" height="180" rx="24" fill="${c[3]}"/><rect x="226" y="${g-172}" width="16" height="164" rx="8" fill="#000" opacity=".12"/><rect x="178" y="${g-170}" width="8" height="120" rx="4" fill="#fff" opacity=".35"/>
+    <rect x="182" y="${g-110}" width="52" height="56" rx="6" fill="#fff"/><text x="208" y="${g-79}" font-family="Outfit,sans-serif" font-size="10" font-weight="600" text-anchor="middle" fill="#2b1511">${lab}</text>
+    <rect x="40" y="${g-112}" width="118" height="112" rx="16" fill="${c[1]}" stroke="#0001"/><rect x="132" y="${g-104}" width="18" height="98" rx="8" fill="#000" opacity=".1"/>
+    <rect x="34" y="${g-140}" width="130" height="34" rx="10" fill="${c[2]}"/><rect x="40" y="${g-134}" width="80" height="6" rx="3" fill="#fff" opacity=".25"/>
+    <rect x="56" y="${g-84}" width="86" height="48" rx="6" fill="#fff"/><text x="99" y="${g-55}" font-family="Outfit,sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#2b1511">${lab}</text>
+    <circle cx="30" cy="${g-6}" r="12" fill="#7a4a2a"/><circle cx="270" cy="${g-4}" r="10" fill="#7a4a2a"/><path d="M262 ${g-14}q14-34 26-20q-6 18-26 20Z" fill="#0f6b5c"/>`;
+  }
+  return s+'</svg>';
+}
+const visual=p=>{const pr=proOf(p);return p.img?`<img src="${esc(p.img)}" alt="${esc(p.t)}">`:art(p,pr.cat)};
+
+/* ---------- feed ---------- */
+function card(p){const pr=proOf(p),on=saved.includes(p.id);
+  return `<article class="pin" tabindex="0" data-id="${esc(p.id)}"><div class="art">${visual(p)}<button class="save${on?' on':''}" data-save="${esc(p.id)}" type="button">${on?'Enregistré':'Enregistrer'}</button><span class="badge">${esc(fcfa(p.price))}</span></div><div class="meta"><b>${esc(p.t)}</b><div class="who">${av(pr)}<span>${esc(pr.name)} · ${esc(pr.q)}, ${esc(pr.city)}</span></div></div></article>`}
+const grid=a=>`<div class="grid">${a.map(card).join('')}</div>`;
+function match(p){const pr=proOf(p);if(!pr)return false;
+  if(st.cat!=='all'&&pr.cat!==st.cat)return false;
+  if(st.view==='saved'&&!saved.includes(p.id))return false;
+  const s=st.q.trim().toLowerCase();
+  return !s||[p.t,p.d,pr.name,pr.q,pr.city,catOf(pr.cat).n].join(' ').toLowerCase().includes(s)}
+function render(){
+  const base=all().filter(p=>{const pr=proOf(p);return pr&&(st.view!=='saved'||saved.includes(p.id))&&(st.city==='all'||pr.city===st.city)});
+  $('chips').innerHTML=[{id:'all',n:'Tout'},...CATS].map(c=>`<button class="chip" type="button" data-cat="${c.id}" aria-pressed="${st.cat===c.id}">${c.n}<small>${c.id==='all'?base.length:base.filter(p=>proOf(p).cat===c.id).length}</small></button>`).join('');
+  const list=all().filter(match);
+  let h='';
+  if(st.city==='all'){h=list.length?grid(list):''}
+  else{const here=list.filter(p=>proOf(p).city===st.city),else_=list.filter(p=>proOf(p).city!==st.city);
+    h=here.length?grid(here):`<p class="empty">Rien pour l’instant à ${esc(st.city)} avec ces filtres.</p>`;
+    if(else_.length)h+=`<h2>Ailleurs : ${esc([...new Set(else_.map(p=>proOf(p).city))].join(', '))}</h2>`+grid(else_)}
+  if(!list.length)h=`<p class="empty">${st.view==='saved'?'Touchez « Enregistrer » sur une création pour la retrouver ici.':'Aucune création ne correspond. Essayez un autre mot ou une autre ville.'}</p>`;
+  $('feed').innerHTML=h;
+  $('nSaved').textContent=saved.length?'('+saved.length+')':'';
+}
+function toggleSave(id,btn){const i=saved.indexOf(id);i<0?saved.push(id):saved.splice(i,1);SS('saved',saved);
+  if(st.view==='saved'&&!$('dlg').open)render();else{document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`).forEach(b=>{const on=saved.includes(id);b.classList.toggle('on',on);b.textContent=on?'Enregistré':'Enregistrer'});$('nSaved').textContent=saved.length?'('+saved.length+')':''}}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',2600)}
+
+/* ---------- dialogs ---------- */
+const dlg=$('dlg'),db=$('dbody');
+function open(html){db.innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function contact(pr,p){const msg=p?`Bonjour, j’ai vu votre création « ${p.t} » sur Nyanga. Est-elle disponible ?`:'Bonjour, je vous ai trouvée sur Nyanga.';
+  return `<div class="row"><a class="btn wa" href="https://wa.me/${esc(pr.tel)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Écrire sur WhatsApp</a><a class="btn alt" href="tel:+${esc(pr.tel)}">Appeler</a></div><p class="tel">${esc(fmtTel(pr.tel))}</p>`}
+function openPin(id){const p=all().find(x=>x.id===id);if(!p)return;const pr=proOf(p),c=catOf(pr.cat),on=saved.includes(p.id);
+  const more=all().filter(x=>x.id!==p.id&&proOf(x)&&proOf(x).cat===pr.cat).slice(0,8);
+  open(`<div class="det"><div class="art">${visual(p)}</div><div class="info"><span class="tag">${esc(c.n)}</span><h3>${esc(p.t)}</h3><p style="margin:0">${esc(p.d)}</p>
+  <div class="facts"><div class="fact"><span>À partir de</span><b>${esc(fcfa(p.price))}</b></div><div class="fact"><span>Délai</span><b>${esc(p.delay)}</b></div></div>
+  <div class="procard"><div class="who">${av(pr)}<div><b>${esc(pr.name)}</b><br><span class="note">${esc(c.pro)} · ${esc(pr.q)}, ${esc(pr.city)}</span></div></div>
+  <p><b>Références :</b> ${esc(pr.refs)}${pr.exp?` · <b>Expérience :</b> ${esc(pr.exp)}`:''}</p></div>
+  ${contact(pr,p)}
+  <div class="row" style="margin-top:12px"><button class="btn alt" type="button" data-pro="${esc(p.pro)}">Toutes ses créations</button><button class="btn save${on?' on':''}" style="position:static;opacity:1" data-save="${esc(p.id)}" type="button">${on?'Enregistré':'Enregistrer'}</button></div></div></div>
+  ${more.length?`<div class="more"><h2>Plus d’idées : ${esc(c.n.toLowerCase())}</h2>${grid(more)}</div>`:''}`)}
+function openPro(pid){const pr=pid==='me'?me:PROS.find(x=>x.id===pid);if(!pr)return;const list=all().filter(p=>p.pro===pid);
+  open(`<div class="phead"><div class="who" style="color:var(--ink)">${av(pr,64)}<div><h3 style="font:34px/1.05 'DM Serif Display',Georgia,serif;margin:0">${esc(pr.name)}</h3><span class="note">${esc(catOf(pr.cat).pro)} · ${esc(pr.q)}, ${esc(pr.city)}</span></div></div>
+  <p><b>Références :</b> ${esc(pr.refs)}${pr.exp?` · <b>Expérience :</b> ${esc(pr.exp)}`:''}</p>${contact(pr)}<h2>${list.length} création${list.length>1?'s':''}</h2></div><div class="more">${grid(list)}</div>`)}
+
+const jobOpts=sel=>CATS.map(c=>`<label><input type="radio" name="pcat" id="pc-${c.id}" value="${c.id}"${sel===c.id?' checked':''} required>${c.pro}</label>`).join('');
+function openSpace(){
+  if(!me){open(`<div class="phead"><h3 style="font:34px/1.05 'DM Serif Display',Georgia,serif;margin:0 0 6px">Créer mon espace pro</h3><p class="note" style="font-size:15px">L’inscription est réservée aux cinq métiers ci-dessous. Les clientes vous contacteront directement sur votre numéro.</p>
+  <form id="fSign"><fieldset class="jobpick"><legend>Votre métier</legend>${jobOpts('')}</fieldset>
+  <div class="two"><label>Nom de l’atelier ou de la marque<input type="text" id="pf-name" required maxlength="40" placeholder="Ex. Atelier Ngono"></label><label>Numéro WhatsApp (avec indicatif)<input type="tel" id="pf-tel" required placeholder="+237 6 …"></label></div>
+  <div class="two"><label>Ville<select class="f" id="pf-city"><option>Yaoundé</option><option>Douala</option><option>Abidjan</option><option>Dakar</option><option>Libreville</option></select></label><label>Quartier<input type="text" id="pf-q" required maxlength="30" placeholder="Ex. Bastos"></label></div>
+  <div class="two"><label>Années d’expérience<input type="text" id="pf-exp" maxlength="20" placeholder="Ex. 5 ans"></label><label>Délai habituel<input type="text" id="pf-delay" maxlength="40" placeholder="Ex. 7 jours"></label></div>
+  <label>Références et spécialités<textarea id="pf-refs" maxlength="240" placeholder="Ex. Robes de mariée, tenues de dot, formée à …"></textarea></label>
+  <div class="row"><button class="btn" type="submit">Créer mon profil</button></div></form></div>`);return}
+  open(`<div class="phead"><div class="row" style="justify-content:space-between"><div class="who" style="color:var(--ink)">${av(me)}<div><b>${esc(me.name)}</b><br><span class="note">${esc(catOf(me.cat).pro)} · ${esc(me.q)}, ${esc(me.city)}</span></div></div><div class="row"><button class="btn alt" type="button" data-pro="me">Voir mon profil public</button><button class="btn alt" type="button" id="logout">Supprimer mon profil</button></div></div>
+  <h2>Publier une création</h2>
+  <form id="fPost"><label>Photo de la réalisation<input type="file" id="np-photo" accept="image/*"></label>
+  <label>Titre<input type="text" id="np-title" required maxlength="60" placeholder="Ex. Robe bustier en pagne"></label>
+  <label>Description<textarea id="np-desc" maxlength="300" placeholder="Matières, technique, tailles disponibles…"></textarea></label>
+  <div class="two"><label>Prix à partir de (FCFA)<input type="number" id="np-price" required min="0" step="500" placeholder="25000"></label><label>Délai de livraison ou de rendez-vous<input type="text" id="np-delay" maxlength="40" value="${esc(me.delay||'')}" placeholder="Ex. 7 jours"></label></div>
+  <div class="row"><button class="btn" type="submit">Publier</button><span class="note">Sans photo, une illustration de votre métier est utilisée.</span></div></form>
+  <h2>Mes publications (${mine.length})</h2>${mine.length?`<div class="mini">${mine.map(p=>`<div><div class="art">${visual(p)}</div><button type="button" data-del="${esc(p.id)}">Retirer</button></div>`).join('')}</div>`:'<p class="note">Aucune publication pour l’instant.</p>'}</div><div style="height:20px"></div>`)}
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=u})}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const sv=e.target.closest('[data-save]');if(sv){e.stopPropagation();toggleSave(sv.dataset.save);return}
+  const ch=e.target.closest('[data-cat]');if(ch){st.cat=ch.dataset.cat;render();return}
+  const pr=e.target.closest('[data-pro]');if(pr){openPro(pr.dataset.pro);return}
+  const dl=e.target.closest('[data-del]');if(dl){mine=mine.filter(p=>p.id!==dl.dataset.del);SS('mine',mine);openSpace();render();return}
+  const pin=e.target.closest('.pin');if(pin){openPin(pin.dataset.id);return}
+  if(e.target.id==='logout'){me=null;mine=[];SS('me',null);SS('mine',[]);openSpace();render();toast('Profil supprimé de cet appareil')}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.contains('pin'))openPin(e.target.dataset.id)});
+document.addEventListener('submit',async e=>{e.preventDefault();
+  if(e.target.id==='fSign'){const cat=(document.querySelector('input[name=pcat]:checked')||{}).value,tel=$('pf-tel').value.replace(/\D/g,'');
+    if(tel.length<9){toast('Numéro WhatsApp incomplet');return}
+    me={id:'me',name:$('pf-name').value.trim(),cat,city:$('pf-city').value,q:$('pf-q').value.trim(),tel,exp:$('pf-exp').value.trim(),delay:$('pf-delay').value.trim(),refs:$('pf-refs').value.trim()||'—'};
+    SS('me',me);openSpace();toast('Profil créé. Publiez votre première création !')}
+  if(e.target.id==='fPost'){const f=$('np-photo').files[0];let img=null;
+    if(f){try{img=await shrink(f)}catch(x){toast('Photo illisible, essayez une autre image');return}}
+    const p={id:'m'+Date.now(),pro:'me',t:$('np-title').value.trim(),d:$('np-desc').value.trim(),price:+$('np-price').value||0,delay:$('np-delay').value.trim()||me.delay||'À convenir',h:400,v:mine.length%4,img};
+    mine.unshift(p);if(!SS('mine',mine)){mine.shift();toast('Mémoire pleine : retirez une publication');return}
+    e.target.reset();openSpace();st.city='all';$('city').value='all';st.cat='all';render();toast('Publié ! Votre création apparaît dans le fil.')}
+});
+$('close').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+$('q').addEventListener('input',e=>{st.q=e.target.value;render()});
+$('city').addEventListener('change',e=>{st.city=e.target.value;render()});
+$('proBtn').onclick=openSpace;$('proBtn2').onclick=openSpace;
+$('home').onclick=e=>{e.preventDefault();st.cat='all';st.q='';$('q').value='';st.view='explore';setTab();render();scrollTo(0,0)};
+function setTab(){$('tExplore').setAttribute('aria-pressed',st.view==='explore');$('tSaved').setAttribute('aria-pressed',st.view==='saved')}
+$('tExplore').onclick=()=>{st.view='explore';setTab();render()};
+$('tSaved').onclick=()=>{st.view='saved';setTab();render()};
+$('jobs').innerHTML=CATS.map(c=>`<div class="job"><b>${c.pro}</b><span>${c.d}</span></div>`).join('');
+render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="band top">
+  <h1>Inspirez-vous, puis contactez directement la pro</h1>
+  <p class="lead">{% if city %}Créations à {{ city.name }}{% else %}Créations de toutes les villes{% endif %}{% if q %} pour « {{ q }} »{% endif %}</p>
+</section>
+
+<section class="band">
+  <nav class="chips" aria-label="Métiers">
+    {% for code, label, n in chips %}<a class="chip" href="{% querystring cat=code page=None %}"{% if code == cat %} aria-current="true"{% endif %}>{{ label }}<small>{{ n }}</small></a>{% endfor %}
+  </nav>
+
+  {% if page.object_list %}
+    <div class="grid">{% for c in page.object_list %}{% include "creations/_card.html" %}{% endfor %}</div>
+    {% if page.has_next %}<p class="more-link"><a class="btn alt" href="{% querystring page=page.next_page_number %}">Voir plus de créations</a></p>{% endif %}
+  {% else %}
+    <p class="empty">{% if city %}Rien pour l’instant à {{ city.name }} avec ces filtres.{% else %}Aucune création ne correspond. Essayez un autre mot.{% endif %}</p>
+  {% endif %}
+
+  {% if elsewhere %}
+    <h2>Ailleurs : {{ elsewhere_cities|join:", " }}</h2>
+    <div class="grid">{% for c in elsewhere %}{% include "creations/_card.html" %}{% endfor %}</div>
+  {% endif %}
+</section>
+
+{% if not user.is_pro and page.number == 1 %}
+<section class="band pros">
+  <h2>Vous êtes professionnelle de la beauté ou de la mode ?</h2>
+  <p class="lead">Publiez vos modèles et réalisations, indiquez vos tarifs et délais : les clientes vous écrivent directement, sans intermédiaire.</p>
+  <div class="jobs">{% for label, hint in jobs %}<div class="job"><b>{{ label }}</b><span>{{ hint }}</span></div>{% endfor %}</div>
+  <div class="steps"><span><b>1.</b> Créez votre profil pro</span><span><b>2.</b> Publiez vos réalisations</span><span><b>3.</b> Recevez les demandes sur WhatsApp</span></div>
+  <a class="btn gold" href="{% url 'signup_pro' %}">Créer mon espace pro</a>
+</section>
+{% endif %}
+{% endblock %}

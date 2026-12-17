@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Mes inspirations · Venlao{% endblock %}
+{% block content %}
+<section class="band top"><h1>Mes inspirations</h1></section>
+<section class="band">
+  {% if creations %}<div class="grid">{% for c in creations %}{% include "creations/_card.html" %}{% endfor %}</div>
+  {% else %}<p class="empty">Touchez « Enregistrer » sur une création pour la retrouver ici.<br><br><a class="btn" href="{% url 'feed' %}">Parcourir les créations</a></p>{% endif %}
+</section>
+{% endblock %}

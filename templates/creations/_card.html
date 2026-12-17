@@ -1,0 +1,11 @@
+{% load nyanga %}<article class="pin">
+  <a class="art" href="{% url 'creation_detail' c.pk %}" style="aspect-ratio:{{ c.image_width }}/{{ c.image_height }}">
+    <img src="{{ c.image.url }}" alt="{{ c.title }}" loading="lazy" width="{{ c.image_width }}" height="{{ c.image_height }}">
+    <span class="badge">{{ c.price_from|fcfa }}</span>
+  </a>
+  {% include "creations/_save.html" %}
+  <div class="meta">
+    <a href="{% url 'creation_detail' c.pk %}"><b>{{ c.title }}</b></a>
+    <a class="who" href="{{ c.pro.get_absolute_url }}"><span class="av" style="background:{{ c.pro.color }}">{{ c.pro.initials }}</span><span>{{ c.pro.business_name }} · {{ c.pro.district }}, {{ c.pro.city.name }}</span></a>
+  </div>
+</article>

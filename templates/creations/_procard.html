@@ -1,0 +1,9 @@
+<div class="procard">
+  <a class="who" href="{{ pro.get_absolute_url }}">
+    {% if pro.avatar %}<img class="av big" src="{{ pro.avatar.url }}" alt="">{% else %}<span class="av big" style="background:{{ pro.color }}">{{ pro.initials }}</span>{% endif %}
+    <span><b>{{ pro.business_name }}</b>{% if pro.is_verified %} <span class="ok">vérifiée</span>{% endif %}<br><span class="note">{{ pro.get_profession_display }} · {{ pro.district }}, {{ pro.city.name }}</span></span>
+  </a>
+  {% if pro.references or pro.experience_years %}
+  <p>{% if pro.references %}<b>Références :</b> {{ pro.references }}{% endif %}{% if pro.experience_years %} · <b>Expérience :</b> {{ pro.experience_years }} an{{ pro.experience_years|pluralize }}{% endif %}</p>
+  {% endif %}
+</div>

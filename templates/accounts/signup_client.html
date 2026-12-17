@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Créer un compte · Venlao{% endblock %}
+{% block content %}
+<section class="band narrow">
+  <h1>Créer un compte cliente</h1>
+  <p class="lead">Pour enregistrer vos inspirations. Pas besoin de compte pour contacter une pro.</p>
+  <form class="form" method="post">
+    {% csrf_token %}
+    {{ form }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="row"><button class="btn" type="submit">Créer mon compte</button></div>
+  </form>
+  <p>Vous êtes professionnelle ? <a href="{% url 'signup_pro' %}">Ouvrez votre espace pro</a>.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Mon profil pro · Venlao{% endblock %}
+{% block content %}
+<section class="band narrow">
+  <h1>Mon profil pro</h1>
+  <form class="form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form }}
+    <div class="row"><button class="btn" type="submit">Enregistrer</button><a class="btn alt" href="{% url 'dashboard' %}">Annuler</a></div>
+  </form>
+</section>
+{% endblock %}

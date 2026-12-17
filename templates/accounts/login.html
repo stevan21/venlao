@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Connexion · Venlao{% endblock %}
+{% block content %}
+<section class="band narrow">
+  <h1>Connexion</h1>
+  <form class="form" method="post">
+    {% csrf_token %}
+    {{ form }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="row"><button class="btn" type="submit">Se connecter</button></div>
+  </form>
+  <p>Pas encore de compte ? <a href="{% url 'signup_client' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Créer un compte cliente</a> · <a href="{% url 'signup_pro' %}">Ouvrir un espace pro</a></p>
+</section>
+{% endblock %}

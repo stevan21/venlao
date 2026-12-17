@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="band narrow">
+  <h1>Supprimer « {{ creation.title }} » ?</h1>
+  <img class="preview" src="{{ creation.image.url }}" alt="">
+  <p>La photo et les statistiques de cette création seront supprimées définitivement.</p>
+  <form method="post" class="row">{% csrf_token %}<button class="btn danger" type="submit">Supprimer</button><a class="btn alt" href="{% url 'dashboard' %}">Annuler</a></form>
+</section>
+{% endblock %}

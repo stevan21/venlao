@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ pro.business_name }} · {{ pro.get_profession_display }} à {{ pro.city.name }} · Venlao{% endblock %}
+{% block content %}
+<section class="band phead">
+  <div class="who">
+    {% if pro.avatar %}<img class="av huge" src="{{ pro.avatar.url }}" alt="">{% else %}<span class="av huge" style="background:{{ pro.color }}">{{ pro.initials }}</span>{% endif %}
+    <div><h1>{{ pro.business_name }}</h1><span class="note">{{ pro.get_profession_display }} · {{ pro.district }}, {{ pro.city.name }}{% if pro.is_verified %} · <span class="ok">vérifiée</span>{% endif %}</span></div>
+  </div>
+  {% if pro.references %}<p><b>Références :</b> {{ pro.references }}{% if pro.experience_years %} · <b>Expérience :</b> {{ pro.experience_years }} an{{ pro.experience_years|pluralize }}{% endif %}</p>{% endif %}
+  {% if pro.default_delay %}<p><b>Délai habituel :</b> {{ pro.default_delay }}</p>{% endif %}
+  <div class="row">
+    <a class="btn wa" href="{% url 'contact_pro' pro.slug %}" target="_blank" rel="noopener">Écrire sur WhatsApp</a>
+    <a class="btn alt" href="tel:+{{ pro.whatsapp }}">Appeler</a>
+    <span class="tel">{{ pro.whatsapp_display }}</span>
+  </div>
+</section>
+<section class="band">
+  <h2>{{ creations|length }} création{{ creations|length|pluralize }}</h2>
+  {% if creations %}<div class="grid">{% for c in creations %}{% include "creations/_card.html" %}{% endfor %}</div>
+  {% else %}<p class="empty">Pas encore de création publiée.</p>{% endif %}
+</section>
+{% endblock %}

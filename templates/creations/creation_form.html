@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{% if creation %}Modifier une création{% else %}Publier une création{% endif %} · Venlao{% endblock %}
+{% block content %}
+<section class="band narrow">
+  <h1>{% if creation %}Modifier « {{ creation.title }} »{% else %}Publier une création{% endif %}</h1>
+  {% if creation %}<img class="preview" src="{{ creation.image.url }}" alt="">{% endif %}
+  <form class="form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form }}
+    <div class="row"><button class="btn" type="submit">{% if creation %}Enregistrer{% else %}Publier{% endif %}</button><a class="btn alt" href="{% url 'dashboard' %}">Annuler</a></div>
+  </form>
+</section>
+{% endblock %}
